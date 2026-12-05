@@ -21,12 +21,14 @@ package pcgen.gui3.application;
 import java.awt.Desktop;
 import java.awt.Desktop.Action;
 import java.awt.EventQueue;
+import java.awt.Taskbar;
 import java.awt.desktop.AboutEvent;
 import java.awt.desktop.PreferencesEvent;
 import java.awt.desktop.QuitEvent;
 import java.awt.desktop.QuitResponse;
 
 import pcgen.gui2.PCGenUIManager;
+import pcgen.gui2.tools.Icons;
 
 /**
  * DesktopHandler handles desktop-initiated events
@@ -41,7 +43,8 @@ public final class DesktopHandler
 
 	/**
 	 * Initialize the Mac-specific properties.
-	 * Create an ApplicationAdapter to listen for Help, Prefs, and Quit.
+	 * Set the Dock icon, which otherwise shows the Java logo when PCGen runs outside an app bundle,
+	 * and create an ApplicationAdapter to listen for Help, Prefs, and Quit.
 	 */
 	public static void initialize()
 	{
@@ -50,6 +53,11 @@ public final class DesktopHandler
 			return;
 		}
 		initialized = true;
+
+		if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE))
+		{
+			Taskbar.getTaskbar().setIconImage(Icons.PCGenApp.getImageIcon().getImage());
+		}
 
 		if (!Desktop.isDesktopSupported())
 		{

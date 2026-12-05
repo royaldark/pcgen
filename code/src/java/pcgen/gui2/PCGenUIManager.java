@@ -50,7 +50,8 @@ public final class PCGenUIManager
 	public static void initializeGUI()
 	{
 		DesktopHandler.initialize();
-		pcgenFrame = new PCGenFrame(new UIContext());
+		// Install the look and feel before building the frame: components keep the UI delegates
+		// they were created with, and macOS moves only an Aqua menu bar to the screen menu bar.
 		String className = UIManager.getSystemLookAndFeelClassName();
 		try
 		{
@@ -59,7 +60,7 @@ public final class PCGenUIManager
 		{
 			Logging.errorPrint("system look and feel not found", e);
 		}
-
+		pcgenFrame = new PCGenFrame(new UIContext());
 	}
 
 	public static void startGUI()

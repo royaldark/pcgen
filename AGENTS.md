@@ -66,6 +66,8 @@ Do not clean, rename, or rebuild a checkout while its application is running:
   their host dialog supplies the buttons and calls `apply()`.
 - On macOS the FX thread is the AppKit thread: FX handlers that dispose or otherwise drive Swing
   windows must hand that work to the EDT, or `dispose()` deadlocks.
+- On macOS, AWT must start before JavaFX: GUI startup constructs a `JFXPanel` before any other
+  JavaFX use. If `Platform.startup` runs first, AWT runs embedded and ignores the screen menu bar.
 - FXML `styleClass` lists are comma-separated; a space-separated value becomes one unmatched class.
   `ButtonBar` ignores its own padding when sizing, so pad its container instead.
 - JavaFX modality does not disable Swing windows. Source selection and installation share an

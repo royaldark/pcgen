@@ -101,10 +101,39 @@ public final class Main
 	}
 
 	/**
+	 * Restores native macOS presentation before anything initializes AWT, which reads these
+	 * properties only once. The Swing menu bar moves to the screen menu bar, and the application
+	 * keeps the light appearance that its Swing and JavaFX content are styled for, so Aqua's
+	 * black text never lands on dark window chrome. Values supplied with {@code -D} win, except for
+	 * the application name: by the time {@code main} runs it already holds the main class's simple
+	 * name ({@code Main}), which would otherwise title the application menu.
+	 */
+	private static void configureMacOSProperties()
+	{
+		if (!SystemUtils.IS_OS_MAC)
+		{
+			return;
+		}
+		setPropertyIfAbsent("apple.laf.useScreenMenuBar", "true"); //$NON-NLS-1$ //$NON-NLS-2$
+		System.setProperty("apple.awt.application.name", Constants.APPLICATION_NAME); //$NON-NLS-1$
+		setPropertyIfAbsent("apple.awt.application.appearance", "NSAppearanceNameAqua"); //$NON-NLS-1$ //$NON-NLS-2$
+	}
+
+	private static void setPropertyIfAbsent(String key, String value)
+	{
+		if (System.getProperty(key) == null)
+		{
+			System.setProperty(key, value);
+		}
+	}
+
+	/**
 	 * @param args the command line arguments
 	 */
 	public static void main(String... args)
 	{
+		configureMacOSProperties();
+
 		Logging.log(Level.INFO, "Starting PCGen v" + PCGenPropBundle.getVersionNumber() //$NON-NLS-1$
 			+ PCGenPropBundle.getAutobuildString());
 
@@ -184,18 +213,22 @@ public final class Main
 		// configure the UI before any type of user prompting may take place
 		configureUI();
 		validateEnvironment(true);
-		loadProperties(true);
-		initPrintPreviewFonts();
 
 		try
 		{
-			// If JavaFX cannot be initialized, show a user-friendly message
+			// A JFXPanel starts AWT before JavaFX. This must precede every other JavaFX use,
+			// including the settings-location dialog in loadProperties: if JavaFX starts
+			// first on macOS, it owns the application, AWT runs embedded, and Swing ignores
+			// the screen menu bar. If JavaFX cannot be initialized, show a user-friendly message.
 			new JFXPanel();
 		}
 		catch (RuntimeException | LinkageError toolkitFailure)
 		{
 			GraphicsStartupError.reportAndExit(toolkitFailure);
 		}
+
+		loadProperties(true);
+		initPrintPreviewFonts();
 
 		PCGenPreloader splash = new PCGenPreloader();
 		runBootstrapTasks(splash);

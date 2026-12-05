@@ -121,3 +121,6 @@ code/manifest-tests
 .DS_Store
 
 .superset/
+
+# Claude Code worktrees
+.claude/worktrees/

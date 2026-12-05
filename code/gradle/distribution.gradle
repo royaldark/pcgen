@@ -81,6 +81,12 @@ tasks.named("run") {
     dependsOn assemble, extractJavaFXLocal
 
     def modsLibPath = layout.projectDirectory.dir("mods/lib").asFile.absolutePath
+    // Outside an app bundle macOS names the Dock entry "java" and shows the Java icon; only
+    // launcher options can rename it. Packaged builds take both from the bundle instead.
+    def macDockArgs = project.ext.hostOs == "mac"
+            ? ["-Xdock:name=PCGen",
+               "-Xdock:icon=" + layout.projectDirectory.file("installers/mac-installer/PcGen.icns").asFile.absolutePath]
+            : []
 
     // Required to fixed incorrectly added "--module-path" and adds correct modules.
     doFirst {
@@ -89,7 +95,7 @@ tasks.named("run") {
                    "--module-path", modsLibPath,
                    "--add-modules", "javafx.controls,javafx.web,javafx.swing,javafx.fxml,javafx.graphics",
                    "--enable-native-access", "javafx.graphics,javafx.web" // JDK-8347744
-        ]
+        ] + macDockArgs
     }
 }
 
