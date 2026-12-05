@@ -54,7 +54,10 @@ public final class DesktopHandler
 		}
 		initialized = true;
 
-		if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE))
+		// jpackage launchers set jpackage.app-path. A packaged app's bundle already supplies a
+		// multi-resolution icon, which the 128px image would replace with a blurry one.
+		if (System.getProperty("jpackage.app-path") == null //$NON-NLS-1$
+			&& Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE))
 		{
 			Taskbar.getTaskbar().setIconImage(Icons.PCGenApp.getImageIcon().getImage());
 		}
